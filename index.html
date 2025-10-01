@@ -1,0 +1,337 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Tarea</title>
+    <style>
+        html, body {
+            font-family: Arial;
+            width: 100%;
+            height: auto;
+            padding: 0;
+            margin: 0;
+            background: #f8f9fa;
+        }
+
+        h1 {
+            text-align: center;
+            background: #007bff;
+            color: white;
+            margin: 0;
+            padding: 15px;
+            font-size:1.8em;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        main {
+            width: 95%; 
+            margin: 20px auto;
+        }
+
+        form {
+            display: flex;
+            align-items: center;
+            gap:10px;
+            padding:10px;
+        }
+
+            form label {
+                font-weight: bold;
+            }
+
+            form input[type="text"] {
+                padding-right: 25px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                flex-grow: 1;
+            }
+
+            form input[type="number"] {
+                width: 15%;
+                padding-right: 25px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+
+            form input[type="button"] {
+                width: 10%;
+                background: #28a745;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                padding: 5px;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: transparent;
+        }
+
+        table, th, td, tr {
+            border: 1px solid black;
+        }
+
+            table th {
+                background: #007bff;
+                color: white;
+            }
+
+            table td {
+                background: transparent;
+                color: #343a40;
+            }
+
+                table th:first-of-type {
+                    width: 60%;
+                }
+
+                table th:last-of-type {
+                    width: 20%;
+                }
+
+        section {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin: 10px;
+            padding-bottom: 10px;
+        }
+
+            section label {
+                font-weight: bold;
+            }
+
+            section input[type="text"] {
+                width: 10%;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+
+        .aprobado {
+            background-color: #ccffcc;
+        }
+
+        .reprobado {
+            background-color: #ffcccc;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Gestion de calificaciones</h1>
+    </header>
+    <main>
+        <form>
+            <label>Nombre del alumno:</label>
+            <input name="nombre" type="text" required />
+
+            <input type="button" value="Agregar" />
+        </form>
+
+        <table > 
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Calificacion</th> 
+                    <th>Estatus</th>
+                </tr>
+            </thead>
+            <tbody> 
+
+            </tbody>
+        </table>
+
+        <section>
+            <label>Promedio general:</label>
+            <input type="text" readonly /> 
+        </section>
+    </main>
+
+    <script>
+        const nombrealumno = document.querySelector("input[name='nombre']");
+        const tbody = document.querySelector("table tbody");
+        const form = document.querySelector("form");
+        //agrega nombre
+        const boton = document.querySelector("input[type='button']")
+            .addEventListener("click", function () {
+                nombrealumno.setCustomValidity("");
+
+                let nombre = nombrealumno.value;
+
+                if (nombre == "") {
+                    nombrealumno.setCustomValidity("El nombre es obligatorio");
+                    form.reportValidity();
+                    return;
+                }
+
+                if (nombrerepetido(nombre)) {
+                    nombrealumno.setCustomValidity("Nombre repetido");
+                    form.reportValidity();
+                    return;
+                }
+
+                let trnuevo = document.createElement("tr");
+
+                let tdnombre = document.createElement("td");
+                tdnombre.textContent = nombre;
+
+                let tdcalificacion = document.createElement("td");
+
+                let tdestatus = document.createElement("td");
+
+                trnuevo.appendChild(tdnombre);
+                trnuevo.appendChild(tdcalificacion);
+                trnuevo.appendChild(tdestatus);
+
+                tbody.appendChild(trnuevo);
+
+                nombrealumno.value = "";
+                nombrealumno.setCustomValidity("");
+
+                promedio();
+            });
+        //checa si el nombre esta repetido
+        function nombrerepetido(nuevoNombre) {
+            const nombreMinusculas = nuevoNombre.toLowerCase().trim();
+
+            const filas = tbody.querySelectorAll("tr");
+
+            for (const fila of filas) {
+                const celdaNombreExistente = fila.querySelector("td:first-child");
+
+                if (celdaNombreExistente) {
+                    const nombreExistenteNormalizado = celdaNombreExistente.textContent.toLowerCase().trim();
+
+                    if (nombreMinusculas == nombreExistenteNormalizado) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+        //editar al doble click el nombre y calificacion
+        function editarnombre(celda) {
+            const indice = celda.cellIndex;
+
+            if (celda.cellIndex != 0 && celda.cellIndex != 1) {
+                return;
+            }
+
+            let nombreoriginal = celda.textContent;
+            let input = document.createElement("input");
+
+            input.type = "text";
+            input.value = nombreoriginal;
+            input.required = (indice == 0);
+
+            if (indice == 1) {
+                input.type = "number";
+                input.min = 0;
+                input.max = 100;
+            }
+
+            celda.textContent = "";
+            celda.appendChild(input);
+            input.focus();
+            input.select();
+
+            let editado = function () {
+                let nuevo = input.value.trim();
+
+                if (indice == 0) {
+                    if (nuevo == "") {
+                        alert("El nombre no puede estar vacio");
+                        celda.textContent = nombreoriginal;
+                        return;
+                    }
+                    if (nuevo.toLowerCase() != nombreoriginal.toLowerCase() && nombrerepetido(nuevo)) {
+                        alert("Nombre repetido");
+                        celda.textContent = nombreoriginal;
+                        return;
+                    }
+                }
+                if (indice == 1) {
+                    let nuevacalificacion = parseFloat(nuevo);
+
+                    if (nuevo != "" && (isNaN(nuevacalificacion) || nuevacalificacion < 0 || nuevacalificacion > 100)) {
+                        alert("Calificacio valida de 0-100");
+                        celda.textContent = nombreoriginal;
+                        return;
+                    }
+                    estatus(celda.parentNode, nuevo == "" ? null : nuevacalificacion);
+                }
+                celda.textContent = nuevo;
+                promedio();
+            }
+            input.addEventListener("keypress", function (e) {
+                if (e.key == "Enter") {
+                    editado();
+                    input.blur();
+                }
+            });
+            input.addEventListener("blur", editado);
+        };
+        tbody.addEventListener("dblclick", function (e) {
+            if (e.target.tagName == "TD") {
+                editarnombre(e.target);
+            }
+        });
+        //estatus
+        function estatus(fila, calificacion) {
+            let tdestatus = fila.querySelector("td:last-child");
+
+            fila.classList.remove("aprobado", "reprobado");
+
+            if (isNaN(calificacion) || calificacion == null) {
+                tdestatus.textContent = "";
+            }
+
+            if (calificacion >= 70) {
+                tdestatus.textContent = "Aprobado";
+                fila.classList.add("aprobado");
+            } else {
+                tdestatus.textContent = "Reprobado";
+                fila.classList.add("reprobado");
+            }
+        }
+        //promedio
+        function promedio() {
+            const filas = tbody.querySelectorAll("tr");
+            const inputpromedio = document.querySelector("section input[type='text']");
+            let suma = 0;
+            let cantidadalumnos = 0;
+            let todoscalificaciones = true;
+            for (const fila of filas) {
+                const tdcalificacion = fila.querySelector("td:nth-child(2)");
+                const calificaciones = tdcalificacion.textContent;
+                if (calificaciones == "") {
+                    todoscalificaciones = false;
+                    break;
+                }
+
+                const calificacion = parseFloat(calificaciones);
+                if (!isNaN(calificacion)) {
+                    suma += calificacion;
+                    cantidadalumnos++;
+                }
+            }
+
+            if (todoscalificaciones & cantidadalumnos > 0) {
+                let promedio = suma / cantidadalumnos;
+                inputpromedio.value = promedio.toFixed(2);
+            } else {
+                inputpromedio.value = "";
+            }
+        }
+        //limpia el nombre al agregar
+        nombrealumno.addEventListener("input", function () {
+            this.setCustomValidity("");
+        });
+        promedio();
+    </script>
+</body>
+</html>
